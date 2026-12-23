@@ -1,0 +1,11 @@
+# Installed Python dependencies (bundled by CI, not committed)
+# pip install -r requirements.txt -t . puts packages directly in the lambda folder
+*.dist-info/
+*.egg-info/
+__pycache__/
+*.pyc
+
+# Java build output
+target/
+build/
+*.jar

@@ -1,0 +1,8 @@
+{
+  "path": "/get-customised-routes",
+  "method": "GET",
+  "runtime": "python3.12",
+  "handler": "app.lambda_handler",
+  "memory_size": 1024,
+  "timeout": 120
+}

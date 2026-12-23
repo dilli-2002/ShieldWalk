@@ -1,0 +1,8 @@
+{
+  "path": "/get-sensor-data",
+  "method": "GET",
+  "runtime": "python3.12",
+  "handler": "app.lambda_handler",
+  "memory_size": 500,
+  "timeout": 60
+}

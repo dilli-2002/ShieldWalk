@@ -1,0 +1,8 @@
+{
+  "path": "/companion-ai",
+  "method": "POST",
+  "runtime": "python3.12",
+  "handler": "app.lambda_handler",
+  "memory_size": 256,
+  "timeout": 30
+}

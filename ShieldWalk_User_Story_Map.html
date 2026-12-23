@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShieldWalk User Story Map</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<style>body{margin:0;}</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+
+const mapData = {
+  productGoal: "As a woman who walks home through Melbourne CBD at night, I want to find a comfortable walking route so that I don't have to rely on habit or gut feeling.",
+  persona: "Mia",
+  stack: "Android native app (Capacitor + Vue 3) + AWS Lambda + API Gateway + RDS/PostGIS (backend)",
+  epics: [
+    {
+      id: "epic1", code: "Epic 1", name: "Route Finder",
+      statement: "As a woman who walks home through Melbourne CBD at night, I want to find a comfortable walking route so that I don't have to rely on habit or gut feeling.",
+      color: "#2563eb",
+      userStories: [
+        {
+          id: "us1.1", code: "US 1.1", name: "Set my walking priorities",
+          story: "As Mia, I want routes recommended based on what personally makes me feel safe and comfortable when I walk, so that I'm not stuck with a one-size-fits-all default.",
+          acceptanceCriteria: [
+            { id: "ac1.1.1", code: "AC 1.1.1", name: "Preference controls are available for four dimensions",
+              summary: "A preferences sheet slides up from the bottom of the map with four labelled sliders - Lighting (35%), Crowd (25%), Distance (20%), Amenities (20%). Each shows a live percentage; dragging one adjusts the others proportionally so they always total 100%. A hint under each slider explains the factor. Panel is touch-friendly on mobile and scrolls internally without blocking the map.",
+              tasks: ["Task 1.1.1.T1: Build preferences store", "Task 1.1.1.T2: Build PreferencesSheet component"] },
+            { id: "ac1.1.2", code: "AC 1.1.2", name: "Preferences persist across sessions",
+              summary: "Preference weights are saved to on-device storage (localStorage) on every slider change and restored automatically when the app reopens. Fresh installs apply research-backed defaults. No personal data leaves the device; no account needed.",
+              tasks: ["Task 1.1.2.T1: Persist preferences on device"] },
+            { id: "ac1.1.3", code: "AC 1.1.3", name: "Preferences can be reset to default",
+              summary: "A 'Reset to defaults' button at the bottom of the preferences sheet returns all four sliders to their research-backed defaults in one tap. If routes are already loaded, the list re-ranks immediately. Tapping reset when already at defaults causes no errors or visual glitches.",
+              tasks: ["Task 1.1.3.T1: Add reset action to preferences store", "Task 1.1.3.T2: Add reset button to PreferencesSheet"] },
+          ],
+        },
+        {
+          id: "us1.2", code: "US 1.2", name: "Compare route options",
+          story: "As Mia, I want to see and compare multiple walking routes with real data, so I can pick the one that best fits my priorities instead of being forced onto whatever Google Maps returns first.",
+          acceptanceCriteria: [
+            { id: "ac1.2.1", code: "AC 1.2.1", name: "At least two distinct route options are shown",
+              summary: "Entering start/end points and tapping 'Find Walking Routes' returns 2+ distinct walking routes ranked by ShieldWalk score. Each card shows walk time, distance, street summary, score badge, nearby sensor count, and corridor pedestrian activity. Search button shows a loading spinner and is disabled mid-request. Single-route, no-route, and service-error cases all handled with clear inline messages - never a blank screen.",
+              tasks: ["Task 1.2.1.T1: Build get-customised-routes Lambda", "Task 1.2.1.T2: Build LocationSearch component", "Task 1.2.1.T3: Build RouteSelector component"] },
+            { id: "ac1.2.2", code: "AC 1.2.2", name: "Each route has a ShieldWalk score for quick comparison",
+              summary: "Each route card displays a circular ShieldWalk score badge: green (\u226580), yellow (50-79), red (<50). The score combines lighting, crowd activity, distance, and amenities using Mia's preference weights. Cards also show duration, distance, street summary, sensor count, and pedestrian corridor activity. Routes sort highest score first. Tapping a card shows a checkmark and reveals a 'Let's go' button.",
+              tasks: ["Task 1.2.2.T1: Build RouteCard with ShieldWalk score badge", "Task 1.2.2.T2: Implement route selection and 'Let's go' action"] },
+            { id: "ac1.2.3", code: "AC 1.2.3", name: "Incomplete data is communicated clearly",
+              summary: "Route sections use three visual styles on the map: solid coloured lines where all data layers are present, coloured dotted lines where sensor coverage is missing (score colour preserved), and gray dotted lines where no data is available or the section is outside the City of Melbourne boundary. Coverage flags per section drive the rendering so Mia always knows what's measured vs. estimated.",
+              tasks: ["Task 1.2.3.T1: Render three-tier polyline coverage on the map", "Task 1.2.3.T2: Include coverage flags in route response"] },
+            { id: "ac1.2.4", code: "AC 1.2.4", name: "Routes reflect current conditions and auto-refresh",
+              summary: "Pedestrian sensor data auto-refreshes every 2 minutes. Crowd activity markers on the map reflect the latest counts. During navigation, fresh data silently re-scores the active route and updates section colours and the score badge without interrupting Mia. A failed refresh preserves existing data - no blank states.",
+              tasks: ["Task 1.2.4.T1: Build sensor data polling service", "Task 1.2.4.T2: Auto-refresh route scores during navigation"] },
+            { id: "ac1.2.5", code: "AC 1.2.5", name: "Changing preferences re-ranks routes instantly",
+              summary: "When Mia drags a preference slider, the route list re-ranks and score badges update via a debounced POST /rescore-routes call - no directions re-fetch, no reload. During navigation, her current route's section colours and score badge update in place, and navigation continues uninterrupted.",
+              tasks: ["Task 1.2.5.T1: Build rescore-routes Lambda", "Task 1.2.5.T2: Wire preference changes to debounced re-score"] },
+            { id: "ac1.2.6", code: "AC 1.2.6", name: "Location awareness and coverage status",
+              summary: "A persistent badge in the search header shows green 'In MEL city' or red 'Outside of MEL city' based on GPS position and the City of Melbourne polygon, updating in real time. Route search failures (no walkable path or service error) show clear inline messages below the search button, with entered points preserved so Mia can try again.",
+              tasks: ["Task 1.2.6.T1: Implement city boundary coverage badge", "Task 1.2.6.T2: Handle route search error and empty states"] },
+          ],
+        },
+        {
+          id: "us1.3", code: "US 1.3", name: "Navigate with confidence",
+          story: "As Mia, I want step-by-step guidance and real-time safety context while I walk, and a clear arrival confirmation at the end, so I can focus on getting home rather than managing the app.",
+          acceptanceCriteria: [
+            { id: "ac1.3.1", code: "AC 1.3.1", name: "Step-by-step directions are shown while walking",
+              summary: "A dark-themed panel at the top of the screen shows the direction arrow, current instruction, live distance to the next turn, and total remaining distance. Steps advance automatically via GPS as Mia walks. When she is within 10m of a turn, the panel highlights green and shows 'Turn now!'. A 'Follow the route' fallback shows when step data is unavailable so the panel is never blank.",
+              tasks: ["Task 1.3.1.T1: Build NavigationPanel component", "Task 1.3.1.T2: Add turn-by-turn steps to route response", "Task 1.3.1.T3: Live step advancement and distance"] },
+            { id: "ac1.3.2", code: "AC 1.3.2", name: "Current street condition visible while navigating",
+              summary: "The route polyline renders as per-section colour-coded lines (green/yellow/red by score; gray dotted for no-data) throughout navigation. A bottom bar shows a pulsing 'Walking navigation' indicator, the overall ShieldWalk score badge, and an 'End' button. The map pans and rotates to follow Mia's position and heading. Section colours and score update in place when sensor data refreshes.",
+              tasks: ["Task 1.3.2.T1: Render color-coded route sections during navigation", "Task 1.3.2.T2: Build navigation bottom bar", "Task 1.3.2.T3: Map follow and rotation during navigation"] },
+            { id: "ac1.3.3", code: "AC 1.3.3", name: "Destination arrival is confirmed",
+              summary: "Arrival is detected on-device via the Haversine formula when Mia is within 10m of her destination. A centered modal dialog appears with a celebration icon, 'You've arrived!' title, and a 'Done' button. Dismissing (Done or tap outside) ends navigation and returns to the main map. GPS drift does not trigger false arrivals.",
+              tasks: ["Task 1.3.3.T1: Arrival detection", "Task 1.3.3.T2: Build arrival confirmation dialog"] },
+          ],
+        },
+      ],
+    },
+    {
+      id: "epic2", code: "Epic 2", name: "Safety",
+      statement: "As a woman walking alone through Melbourne CBD at night, I want to know where help is and be able to reach it quickly, so that I feel supported during my walk, not just directed.",
+      color: "#7c3aed",
+      userStories: [
+        {
+          id: "us2.1", code: "US 2.1", name: "Know where to go for help nearby",
+          story: "As Mia, I want to see nearby help locations and shelters along my route, so that I always have a clear plan if something goes wrong, without having to search in a moment of stress.",
+          acceptanceCriteria: [
+            { id: "ac2.1.1", code: "AC 2.1.1", name: "Help locations near the route are visible on the map",
+              summary: "Shelters, hospitals, and staffed transport stations near Mia's route appear as distinct map markers without searching. Only currently open locations shown. 24/7 venues (e.g. hospital EDs) always appear regardless of time. Empty state message when nothing nearby is open. Data from City of Melbourne 'Helping Out' dataset, Landmarks dataset, PTV transport data.",
+              tasks: ["Task 2.1.1.T1: Build getHelpLocations Lambda", "Task 2.1.1.T2: Render help location markers on map"] },
+            { id: "ac2.1.2", code: "AC 2.1.2", name: "Only currently open help locations are shown",
+              summary: "Time filter works correctly at all hours. No closed locations appear (except 24/7 venues). If a location closes while Mia is using the app, it disappears on the next refresh. All time filtering happens server-side using Melbourne local time (AEST/AEDT).",
+              tasks: [] },
+            { id: "ac2.1.3", code: "AC 2.1.3", name: "Mia can get more detail about a help location",
+              summary: "Tapping a marker shows: name, type, walking distance from current position, estimated walking time, opening hours. Dismissing returns to map with no data lost. HelpLocationDetail.vue slide-up panel.",
+              tasks: [] },
+            { id: "ac2.1.4", code: "AC 2.1.4", name: "Empty state handled when no help locations are open",
+              summary: "When no help locations are currently open near the route, informative message appears (calm tone, not alarming). Optional 'next opening' hint if data is available. Does not imply there are no help locations in Melbourne.",
+              tasks: [] },
+          ],
+        },
+        {
+          id: "us2.2", code: "US 2.2", name: "Always know where the nearest police station is",
+          story: "As Mia, I want to always know where the nearest police station is without having to search for it, so that I have a specific, reliable place to head to if I feel threatened.",
+          acceptanceCriteria: [
+            { id: "ac2.2.1", code: "AC 2.2.1", name: "Nearest police station shown automatically in Safety Data",
+              summary: "Nearest police station automatically displayed in the Safety Data screen when it opens. App uses current device location to find the nearest station and shows name, walking distance, and a link to get directions. No searching or typing required. Data from City of Melbourne Landmarks dataset.",
+              tasks: ["Task 2.2.1.T1: Build getNearestPoliceStation Lambda"] },
+            { id: "ac2.2.2", code: "AC 2.2.2", name: "Nearest police station updates as Mia moves",
+              summary: "Each time Mia opens the Safety Data screen, the nearest police station is re-fetched using her current location. If she has moved since she last viewed the screen, the displayed station and distance reflect her new position.",
+              tasks: [] },
+          ],
+        },
+        {
+          id: "us2.3", code: "US 2.3", name: "Get help as fast as possible if I feel unsafe",
+          story: "As Mia, I want to get help or reach somewhere safe as quickly as possible, so that I can act immediately without having to search or think when I'm already frightened.",
+          acceptanceCriteria: [
+            { id: "ac2.3.1", code: "AC 2.3.1", name: "Emergency options reachable in one tap from any screen",
+              summary: "Emergency button permanently visible on every screen, no menus. Fixed position in App.vue (app shell). ShieldWalk brand blue with shield/SOS icon. NOT red (to prevent increasing anxiety). Visible without scrolling on 375px viewport.",
+              tasks: ["Task 2.3.1.T1: Add persistent emergency button to app shell"] },
+            { id: "ac2.3.2", code: "AC 2.3.2", name: "Tapping call option dials 000 immediately",
+              summary: "Selecting 'Call 000' opens phone dialler with 000 pre-filled. NO confirmation dialog in between. Non-call-capable devices handled with clear message. Uses tel:000 link.",
+              tasks: [] },
+            { id: "ac2.3.3", code: "AC 2.3.3", name: "Navigate to nearest police station from emergency screen",
+              summary: "Tapping 'Navigate to nearest police station' starts navigation immediately to the correct station. If navigation mode (US 1.3) not yet available, falls back to highlighting station on map with walking direction and estimated distance. Handles case where no station can be determined. Reuses getNearestPoliceStation Lambda.",
+              tasks: [] },
+            { id: "ac2.3.4", code: "AC 2.3.4", name: "One-tap SOS message to a trusted contact",
+              summary: "Sends pre-written SOS message to trusted contact with one tap. Message includes current location as map link. Uses sms: URI scheme to open native messaging app with message pre-filled. Trusted contact number set during onboarding or in settings. Missing trusted contact prompts user to set one. Geolocation-unavailable sends message without location link.",
+              tasks: [] },
+          ],
+        },
+        {
+          id: "us2.4", code: "US 2.4", name: "Let someone know where I am while walking",
+          story: "As Mia, I want someone I trust to know where I am throughout my walk, so that they can raise the alarm if I don't arrive safely.",
+          note: "This feature requires the app to be converted to a mobile app for reliable background geolocation. The web app version requires the browser to remain in the foreground.",
+          acceptanceCriteria: [
+            { id: "ac2.4.1", code: "AC 2.4.1", name: "Shareable location link can be generated",
+              summary: "Generate shareable link via SMS, WhatsApp, or clipboard copy. Recipient does not need an account. No persistent location history stored server-side; location data ephemeral, auto-purged after session expiry. Uses Web Share API with clipboard fallback. Lambda generates UUID ephemeral token with configurable expiry (default 60 min).",
+              tasks: ["Task 2.4.1.T1: Build createLocationSession Lambda", "Task 2.4.1.T2: Build ShareLocation.vue component"] },
+            { id: "ac2.4.2", code: "AC 2.4.2", name: "Sharing link expires automatically",
+              summary: "Mia chooses duration: 30 min, 60 min, or 'until I stop'. After expiry, recipient sees 'Session ended'. Active link shows live location. If location not updated for 5 min, recipient sees 'Location update paused' instead of stale position. Lambda returns 410 Gone for expired token.",
+              tasks: [] },
+            { id: "ac2.4.3", code: "AC 2.4.3", name: "Mia can end location sharing early",
+              summary: "Mia can end sharing before auto-expiry. Termination takes effect immediately. Already-expired session handled gracefully with no error. Unexpected browser closure: session continues until auto-expiry but recipient sees 'Location update paused' after 5 min of no updates. 'Stop sharing' button only visible when session active.",
+              tasks: ["Task 2.4.3.T1: Build terminateLocationSession Lambda", "Task 2.4.3.T2: Add stop sharing button to ShareLocation.vue"] },
+          ],
+        },
+      ],
+    },
+  ],
+  backlog: [
+    { id: "bl1", name: "User Feedback / Route Rating", story: "As Mia, I want to rate a route after walking it, so that my experience can help improve ShieldWalk scores for other users.", notes: "Thumbs-up/down on arrival or short post-walk survey. Requires server-side storage for aggregated feedback." },
+    { id: "bl2", name: "Notification for Regular Routes", story: "As Mia, I want to set a notification for my usual route so that I only need to check the app when conditions are unusual.", notes: "Requires push notification support (service workers or native). Triggers: pedestrian activity below average, lighting outage, help location closed." },
+    { id: "bl3", name: "Data Source Update Strategy", story: "", notes: "Street lighting and help services data are static City of Melbourne datasets. Pedestrian sensor data updates in real time. Needs monthly manual refresh or automated sync from Open Data portal API. Without refresh, ShieldWalk could show removed street lights or relocated services." },
+  ],
+};
+
+const EPIC_COLORS = {
+  epic1: { main: "#2563eb", light: "#dbeafe", border: "#93bbfd" },
+  epic2: { main: "#7c3aed", light: "#ede9fe", border: "#c4b5fd" },
+};
+
+function ACCard({ ac, isExpanded, onToggle }) {
+  return (
+    <div onClick={onToggle} style={{ background: "#fff", border: isExpanded ? "2px solid #334155" : "1px solid #e2e8f0", borderRadius: "8px", padding: "10px 12px", marginBottom: "6px", cursor: "pointer", transition: "all 0.15s ease", boxShadow: isExpanded ? "0 2px 8px rgba(0,0,0,0.1)" : "none" }}>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: "8px" }}>
+        <span style={{ background: "#334155", color: "#fff", fontSize: "9px", fontWeight: 700, padding: "2px 6px", borderRadius: "4px", flexShrink: 0, whiteSpace: "nowrap", letterSpacing: "0.3px", marginTop: "2px" }}>{ac.code}</span>
+        <span style={{ fontSize: "12px", fontWeight: 600, color: "#1e293b", lineHeight: 1.4 }}>{ac.name}</span>
+      </div>
+      {isExpanded && (
+        <div style={{ marginTop: "8px", paddingTop: "8px", borderTop: "1px dashed #e2e8f0" }}>
+          <p style={{ margin: "0 0 8px", fontSize: "11.5px", color: "#475569", lineHeight: 1.55 }}>{ac.summary}</p>
+          {ac.tasks && ac.tasks.length > 0 && (
+            <div>
+              <p style={{ margin: "0 0 4px", fontSize: "10px", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.5px" }}>Tasks</p>
+              {ac.tasks.map((t, i) => (
+                <div key={i} style={{ display: "flex", gap: "5px", marginBottom: "3px", alignItems: "flex-start" }}>
+                  <span style={{ color: "#94a3b8", fontSize: "10px", lineHeight: "16px", flexShrink: 0 }}>&#9656;</span>
+                  <span style={{ fontSize: "10.5px", color: "#64748b", lineHeight: "16px" }}>{t}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function UserStoryMap() {
+  const [expandedAC, setExpandedAC] = useState(null);
+  const [showSection, setShowSection] = useState("all");
+  const toggleAC = (id) => setExpandedAC(expandedAC === id ? null : id);
+  const totalACs = mapData.epics.reduce((sum, e) => sum + e.userStories.reduce((s, us) => s + us.acceptanceCriteria.length, 0), 0);
+  const totalUSs = mapData.epics.reduce((sum, e) => sum + e.userStories.length, 0);
+
+  return (
+    <div style={{ fontFamily: "'Segoe UI', 'Helvetica Neue', sans-serif", background: "#f8fafc", minHeight: "100vh", padding: "20px" }}>
+      <div style={{ marginBottom: "16px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
+          <span style={{ fontSize: "24px" }}>&#128737;&#65039;</span>
+          <h1 style={{ margin: 0, fontSize: "20px", fontWeight: 800, color: "#0f172a" }}>ShieldWalk User Story Map</h1>
+        </div>
+        <p style={{ margin: "4px 0 0", fontSize: "12px", color: "#64748b", lineHeight: 1.5 }}><strong>Persona:</strong> {mapData.persona} &middot; <strong>Stack:</strong> {mapData.stack}</p>
+        <p style={{ margin: "4px 0 0", fontSize: "11.5px", color: "#475569", lineHeight: 1.45, maxWidth: "900px" }}><strong>Product Goal:</strong> {mapData.productGoal}</p>
+      </div>
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginBottom: "14px" }}>
+        {[{ key: "all", label: `All (${totalUSs} US \u00b7 ${totalACs} AC)` }, { key: "epic1", label: "Epic 1: Route Finder" }, { key: "epic2", label: "Epic 2: Safety" }, { key: "backlog", label: "Backlog (3)" }].map((tab) => (
+          <button key={tab.key} onClick={() => setShowSection(tab.key)} style={{ padding: "5px 12px", borderRadius: "16px", border: showSection === tab.key ? "2px solid #0f172a" : "1px solid #cbd5e1", background: showSection === tab.key ? "#0f172a" : "#fff", color: showSection === tab.key ? "#fff" : "#64748b", fontSize: "11px", fontWeight: 600, cursor: "pointer" }}>{tab.label}</button>
+        ))}
+      </div>
+
+      <div style={{ background: "#fffbeb", border: "1px solid #fde68a", borderRadius: "6px", padding: "6px 12px", marginBottom: "14px", fontSize: "11px", color: "#92400e" }}>&#128161; Click any AC card to expand and see its full description and tasks.</div>
+
+      {mapData.epics.filter((e) => showSection === "all" || showSection === e.id).map((epic) => {
+        const col = EPIC_COLORS[epic.id];
+        return (
+          <div key={epic.id} style={{ marginBottom: "20px" }}>
+            <div style={{ background: `linear-gradient(135deg, ${col.main}, ${col.main}dd)`, color: "#fff", borderRadius: "10px 10px 0 0", padding: "12px 16px" }}>
+              <div style={{ fontSize: "10px", fontWeight: 700, opacity: 0.7, textTransform: "uppercase", letterSpacing: "1px" }}>{epic.code}</div>
+              <div style={{ fontSize: "16px", fontWeight: 700, marginTop: "2px" }}>{epic.name}</div>
+              <div style={{ fontSize: "11px", opacity: 0.85, marginTop: "4px", lineHeight: 1.4 }}>{epic.statement}</div>
+            </div>
+            <div style={{ display: "flex", gap: "0", overflowX: "auto", border: `1px solid ${col.border}`, borderTop: "none", borderRadius: "0 0 10px 10px", background: col.light }}>
+              {epic.userStories.map((us, usIdx) => (
+                <div key={us.id} style={{ flex: "1 0 280px", minWidth: "280px", maxWidth: "340px", borderRight: usIdx < epic.userStories.length - 1 ? `1px solid ${col.border}` : "none", padding: "12px" }}>
+                  <div style={{ background: "#fff", border: `2px solid ${col.main}`, borderRadius: "8px", padding: "10px 12px", marginBottom: "10px" }}>
+                    <div style={{ fontSize: "10px", fontWeight: 700, color: col.main, textTransform: "uppercase", letterSpacing: "0.5px" }}>{us.code}</div>
+                    <div style={{ fontSize: "13px", fontWeight: 700, color: "#0f172a", marginTop: "2px" }}>{us.name}</div>
+                    <div style={{ fontSize: "11px", color: "#475569", marginTop: "4px", lineHeight: 1.4 }}>{us.story}</div>
+                    {us.note && <div style={{ fontSize: "10px", color: "#b45309", marginTop: "4px", fontStyle: "italic" }}>{us.note}</div>}
+                  </div>
+                  <div style={{ fontSize: "9px", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "6px" }}>Acceptance Criteria ({us.acceptanceCriteria.length})</div>
+                  {us.acceptanceCriteria.map((ac) => (<ACCard key={ac.id} ac={ac} isExpanded={expandedAC === ac.id} onToggle={() => toggleAC(ac.id)} />))}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+
+      {(showSection === "all" || showSection === "backlog") && (
+        <div style={{ marginBottom: "20px" }}>
+          <div style={{ background: "linear-gradient(135deg, #64748b, #64748bdd)", color: "#fff", borderRadius: "10px 10px 0 0", padding: "12px 16px" }}>
+            <div style={{ fontSize: "10px", fontWeight: 700, opacity: 0.7, textTransform: "uppercase", letterSpacing: "1px" }}>Future Iterations</div>
+            <div style={{ fontSize: "16px", fontWeight: 700, marginTop: "2px" }}>Backlog</div>
+            <div style={{ fontSize: "11px", opacity: 0.85, marginTop: "4px" }}>Identified as valuable but out of scope for the current iteration.</div>
+          </div>
+          <div style={{ display: "flex", gap: "0", overflowX: "auto", border: "1px solid #cbd5e1", borderTop: "none", borderRadius: "0 0 10px 10px", background: "#f1f5f9" }}>
+            {mapData.backlog.map((bl, i) => (
+              <div key={bl.id} style={{ flex: "1 0 240px", minWidth: "240px", maxWidth: "300px", borderRight: i < mapData.backlog.length - 1 ? "1px solid #cbd5e1" : "none", padding: "12px" }}>
+                <div onClick={() => toggleAC(bl.id)} style={{ background: "#fff", border: expandedAC === bl.id ? "2px solid #64748b" : "1px solid #e2e8f0", borderRadius: "8px", padding: "10px 12px", cursor: "pointer" }}>
+                  <div style={{ fontSize: "12px", fontWeight: 600, color: "#0f172a" }}>{bl.name}</div>
+                  {bl.story && <div style={{ fontSize: "11px", color: "#475569", marginTop: "4px", lineHeight: 1.4 }}>{bl.story}</div>}
+                  {expandedAC === bl.id && <p style={{ margin: "8px 0 0", fontSize: "11px", color: "#64748b", lineHeight: 1.5, borderTop: "1px dashed #e2e8f0", paddingTop: "8px", fontStyle: "italic" }}>{bl.notes}</p>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "12px" }}>
+        {[{ label: "Epics", value: mapData.epics.length, color: "#0f172a" }, { label: "User Stories", value: totalUSs, color: "#2563eb" }, { label: "Acceptance Criteria", value: totalACs, color: "#7c3aed" }, { label: "Backlog Items", value: mapData.backlog.length, color: "#64748b" }].map((s) => (
+          <div key={s.label} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "8px", padding: "10px 16px", flex: "1", minWidth: "120px" }}>
+            <div style={{ fontSize: "10px", color: "#94a3b8", fontWeight: 600, textTransform: "uppercase" }}>{s.label}</div>
+            <div style={{ fontSize: "22px", fontWeight: 800, color: s.color }}>{s.value}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<UserStoryMap />);
+</script>
+</body>
+</html>

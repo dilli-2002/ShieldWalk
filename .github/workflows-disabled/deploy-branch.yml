@@ -1,0 +1,133 @@
+# Spins up a throwaway Lambda + API Gateway for each contributor so they can
+# test against real AWS without touching staging or production.
+# One environment per GitHub user — if you push two branches, they share the
+# same workspace, so the latest push wins.
+name: Deploy Branch Environment
+
+on:
+  push:
+    branches-ignore:
+      - main
+      - staging
+    paths:
+      - "infra/**"
+      - "backend/**"
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+
+    defaults:
+      run:
+        working-directory: infra
+
+    env:
+      TF_IN_AUTOMATION: true
+      TF_VAR_db_host: ${{ secrets.DB_HOST }}
+      TF_VAR_db_port: ${{ secrets.DB_PORT }}
+      TF_VAR_db_name: ${{ secrets.DB_NAME }}
+      TF_VAR_db_user: ${{ secrets.DB_USER }}
+      TF_VAR_db_password: ${{ secrets.DB_PASSWORD }}
+      TF_VAR_google_maps_api_key: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+      TF_VAR_groq_api_key: ${{ secrets.GROQ_API_KEY }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # One Lambda per GitHub user, not per branch. Keeps the number of
+      # environments small and makes it easy to find your own endpoint.
+      - name: Derive user slug
+        run: |
+          SLUG=$(echo "${{ github.actor }}" \
+            | tr '[:upper:]' '[:lower:]' \
+            | sed 's/[^a-z0-9]/-/g' \
+            | sed 's/-\+/-/g' \
+            | sed 's/^-//' \
+            | sed 's/-$//' \
+            | cut -c1-20 \
+            | sed 's/-$//')
+          echo "USER_SLUG=$SLUG" >> $GITHUB_ENV
+          echo "TF_WORKSPACE=user-$SLUG" >> $GITHUB_ENV
+          echo "TF_VAR_project_name=sw-$SLUG" >> $GITHUB_ENV
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python lambda dependencies
+        run: |
+          for req in $(find ../backend -name "requirements.txt"); do
+            dir=$(dirname "$req")
+            echo "Installing deps for $dir"
+            pip install -r "$req" -t "$dir" -q
+          done
+        working-directory: infra
+
+      # predict-conditions-lambda needs three offline-training artefacts.
+      # See apply.yml for the full rationale. On branch deploys we still
+      # require these so the per-user environment matches production
+      # behaviour — there's no point deploying a Lambda that would crash
+      # at cold start.
+      - name: Bundle ML artefacts into predict-conditions-lambda
+        run: |
+          set -euo pipefail
+          src_dir="Machine Learning/Models"
+          dst_dir="backend/predict-conditions-lambda"
+          missing=0
+          for f in lgbm_ped_model.txt sensor_features.json sensor_baselines.csv; do
+            if [ ! -f "${src_dir}/${f}" ]; then
+              echo "::error::Missing ${src_dir}/${f} — run the training" \
+                   "pipeline (Machine Learning/scripts/01..02..03) and" \
+                   "commit the artefacts before deploying."
+              missing=1
+            fi
+          done
+          if [ "$missing" -eq 1 ]; then
+            exit 1
+          fi
+          for f in lgbm_ped_model.txt sensor_features.json sensor_baselines.csv; do
+            cp "${src_dir}/${f}" "${dst_dir}/${f}"
+            echo "Bundled ${f} ($(stat -c%s "${dst_dir}/${f}" 2>/dev/null \
+                                   || stat -f%z "${dst_dir}/${f}") bytes)"
+          done
+        working-directory: ${{ github.workspace }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::879381239479:role/github-terraform-lambda-api-integration
+          aws-region: ap-southeast-2
+
+      - name: Terraform Init
+        run: TF_WORKSPACE= terraform init -input=false
+
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Validate
+        run: terraform validate -no-color
+
+      - name: Terraform Apply
+        run: terraform apply -input=false -auto-approve
+
+      # Surfaces your personal API URL in the Actions summary so you don't
+      # have to dig through Terraform output or the AWS console.
+      - name: Show API endpoint
+        run: |
+          URL=$(terraform output -raw api_endpoint)
+          echo "### Your branch environment is live" >> $GITHUB_STEP_SUMMARY
+          echo "**User:** \`${{ github.actor }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "**Branch:** \`${{ github.ref_name }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "**API endpoint:** \`$URL\`" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Set \`VITE_API_BASE_URL=$URL\` when testing locally against this environment." >> $GITHUB_STEP_SUMMARY

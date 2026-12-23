@@ -1,0 +1,11 @@
+{
+  "appId": "com.shieldwalk.app",
+  "appName": "ShieldWalk",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "androidScheme": "https"
+  }
+}

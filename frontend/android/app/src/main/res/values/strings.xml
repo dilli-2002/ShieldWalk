@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ShieldWalk</string>
+    <string name="title_activity_main">ShieldWalk</string>
+    <string name="package_name">com.shieldwalk.app</string>
+    <string name="custom_url_scheme">com.shieldwalk.app</string>
+</resources>

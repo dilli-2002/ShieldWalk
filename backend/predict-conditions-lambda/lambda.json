@@ -1,0 +1,7 @@
+{
+  "name": "predict-conditions-lambda",
+  "runtime": "python3.12",
+  "handler": "app.lambda_handler",
+  "timeout": 30,
+  "memory_size": 512
+}

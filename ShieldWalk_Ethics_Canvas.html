@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShieldWalk Ethics Canvas</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', 'Helvetica Neue', sans-serif; background: #f8fafc; padding: 24px; }
+  .canvas-container { max-width: 1200px; margin: 0 auto; }
+
+  .header { margin-bottom: 20px; }
+  .header h1 { font-size: 22px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+  .header .subtitle { font-size: 12px; color: #64748b; line-height: 1.5; }
+  .header .subtitle strong { color: #475569; }
+
+  .stage-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+    padding: 6px 14px; border-radius: 6px; margin-bottom: 10px; display: inline-block;
+  }
+  .stage-row { margin-bottom: 16px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; }
+
+  .block {
+    background: #fff; border-radius: 8px; padding: 14px 16px;
+    border: 1px solid #e2e8f0; position: relative;
+  }
+  .block-num {
+    position: absolute; top: 10px; right: 12px;
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800; color: #fff;
+  }
+  .block-title {
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
+    margin-bottom: 8px; padding-bottom: 6px; border-bottom: 2px solid;
+  }
+  .block-question {
+    font-size: 10.5px; color: #64748b; font-style: italic; margin-bottom: 8px; line-height: 1.4;
+  }
+  .block ul { list-style: none; padding: 0; }
+  .block li {
+    font-size: 11px; color: #334155; line-height: 1.55; margin-bottom: 5px;
+    padding-left: 12px; position: relative;
+  }
+  .block li::before {
+    content: ''; position: absolute; left: 0; top: 7px;
+    width: 4px; height: 4px; border-radius: 50%;
+  }
+
+  .stage1 .block-title { color: #6366f1; border-color: #c7d2fe; }
+  .stage1 .block-num { background: #6366f1; }
+  .stage1 li::before { background: #6366f1; }
+  .stage1-label { background: #eef2ff; color: #4338ca; }
+
+  .stage2-benefits .block-title { color: #059669; border-color: #a7f3d0; }
+  .stage2-benefits .block-num { background: #059669; }
+  .stage2-benefits li::before { background: #059669; }
+  .stage2-harms .block-title { color: #dc2626; border-color: #fecaca; }
+  .stage2-harms .block-num { background: #dc2626; }
+  .stage2-harms li::before { background: #dc2626; }
+  .stage2-label { background: #f0fdf4; color: #166534; }
+
+  .stage3 .block-title { color: #d97706; border-color: #fde68a; }
+  .stage3 .block-num { background: #d97706; }
+  .stage3 li::before { background: #d97706; }
+  .stage3-label { background: #fffbeb; color: #92400e; }
+
+  .stage4 .block-title { color: #0891b2; border-color: #a5f3fc; }
+  .stage4 .block-num { background: #0891b2; }
+  .stage4 li::before { background: #0891b2; }
+  .stage4-label { background: #ecfeff; color: #155e75; }
+
+  .attribution {
+    margin-top: 16px; padding: 10px 14px; background: #fff; border: 1px solid #e2e8f0;
+    border-radius: 8px; font-size: 10px; color: #94a3b8; line-height: 1.5;
+  }
+  .attribution strong { color: #64748b; }
+
+  @media (max-width: 900px) {
+    .grid-4 { grid-template-columns: 1fr 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .grid-4 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="canvas-container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>ShieldWalk Ethics Canvas</h1>
+    <p class="subtitle">
+      <strong>Project:</strong> ShieldWalk | FIT5120 S1 2026 | Team TE10 (The Pit Crew) &nbsp;&middot;&nbsp;
+      <strong>Framework:</strong> ADAPT Centre Ethics Canvas v1.9 &nbsp;&middot;&nbsp;
+      <strong>Date:</strong> April 2026
+    </p>
+    <p class="subtitle">
+      <strong>Product:</strong> Mobile-first web app helping women navigate Melbourne CBD safely at night using real-time pedestrian sensor, lighting, and amenity data from City of Melbourne open datasets.
+    </p>
+  </div>
+
+  <!-- ======== STAGE 1: WHO IS AFFECTED? ======== -->
+  <div class="stage-row">
+    <div class="stage-label stage1-label">Stage 1: Who might be affected?</div>
+    <div class="grid-2">
+
+      <div class="block stage1">
+        <span class="block-num">1</span>
+        <div class="block-title">Individuals</div>
+        <div class="block-question">Which types of individuals might be affected by ShieldWalk?</div>
+        <ul>
+          <li><strong>Primary users (Mia):</strong> Women walking alone through Melbourne CBD at night. They rely on ShieldWalk scores to choose a route and may alter behaviour based on the data presented.</li>
+          <li><strong>Trusted contacts:</strong> Friends or family who receive live location sharing links. They bear emotional responsibility for monitoring Mia's walk and may experience anxiety if the location pauses or the session expires unexpectedly.</li>
+          <li><strong>Non-target users:</strong> Men, older adults, people with mobility impairments, and non-English speakers who may attempt to use ShieldWalk but find it less relevant or accessible for their specific circumstances.</li>
+          <li><strong>Individual business owners:</strong> Owners of shops, restaurants, or venues on streets that ShieldWalk may implicitly label as "low activity" or "low score" through its route recommendations.</li>
+        </ul>
+      </div>
+
+      <div class="block stage1">
+        <span class="block-num">2</span>
+        <div class="block-title">Groups &amp; Demographics</div>
+        <div class="block-question">Which broader groups or demographics might be affected?</div>
+        <ul>
+          <li><strong>Women in Melbourne CBD:</strong> The target demographic. 6.2 million Australian women (ABS) avoid walking alone after dark. ShieldWalk directly shapes their route choices and perceived safety.</li>
+          <li><strong>Communities in low-score areas:</strong> Neighbourhoods consistently scored lower may experience stigmatisation, reduced foot traffic, and economic harm, even if the score reflects sensor coverage gaps rather than genuine risk.</li>
+          <li><strong>City of Melbourne:</strong> Data provider. Open datasets (pedestrian sensors, street lighting, landmarks) are being repurposed for individual route guidance, which was not their original intended use (urban planning).</li>
+          <li><strong>Night economy workers:</strong> Hospitality and retail staff finishing shifts after midnight; conditions at those hours may differ significantly from the 9pm scenario ShieldWalk is optimised for.</li>
+          <li><strong>People with disabilities:</strong> Users who need accessible routes (ramps, tactile paving) may receive recommendations that do not account for physical accessibility.</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======== STAGE 2: WHAT ARE THE ETHICAL IMPACTS? ======== -->
+  <div class="stage-row">
+    <div class="stage-label stage2-label">Stage 2: What are the potential ethical impacts?</div>
+    <div class="grid-4">
+
+      <div class="block stage2-benefits">
+        <span class="block-num">3</span>
+        <div class="block-title">Benefits to Individuals</div>
+        <div class="block-question">How might individuals benefit from ShieldWalk?</div>
+        <ul>
+          <li>Mia can make data-informed route decisions instead of relying on habit or gut feeling.</li>
+          <li>Real-time pedestrian sensor data gives Mia situational awareness she cannot get from Google Maps.</li>
+          <li>Preference sliders let Mia define what "comfortable" means for her personally (lighting vs. crowd vs. distance vs. amenities).</li>
+          <li>One-tap emergency features (Call 000, SOS message, navigate to police station) reduce cognitive load in a crisis.</li>
+          <li>Location sharing lets Mia's trusted contact know where she is without relying on "got home safe" texts.</li>
+          <li>No account, no PII, no server-side storage: Mia's privacy is protected by design.</li>
+        </ul>
+      </div>
+
+      <div class="block stage2-harms">
+        <span class="block-num">4</span>
+        <div class="block-title">Harms to Individuals</div>
+        <div class="block-question">How might individuals be harmed by ShieldWalk?</div>
+        <ul>
+          <li><strong>Over-reliance:</strong> Mia may trust the ShieldWalk score as a safety guarantee, reducing her own situational awareness while walking.</li>
+          <li><strong>False confidence:</strong> A high score on a route does not mean it is safe. The score reflects pedestrian activity, lighting, and amenities, not crime risk or real-time threat.</li>
+          <li><strong>Anxiety amplification:</strong> A low score or red badge on a familiar route could increase anxiety rather than inform decision-making.</li>
+          <li><strong>GPS inaccuracy:</strong> Tall CBD buildings cause GPS drift (15-20m). Incorrect position data could provide wrong directions or delayed arrival confirmation.</li>
+          <li><strong>Location sharing risks:</strong> If a shareable link is intercepted by a malicious actor, Mia's real-time location is exposed until the session expires.</li>
+        </ul>
+      </div>
+
+      <div class="block stage2-benefits">
+        <span class="block-num">5</span>
+        <div class="block-title">Benefits to Groups</div>
+        <div class="block-question">How might broader groups benefit from ShieldWalk?</div>
+        <ul>
+          <li>Women walking at night gain a purpose-built tool that no existing navigation app provides (comfort-weighted routing).</li>
+          <li>Aggregated usage patterns (if collected in future) could inform City of Melbourne infrastructure decisions (where to add lighting, sensors, or services).</li>
+          <li>Open data from the City of Melbourne gains a practical consumer-facing application, demonstrating the value of open government data.</li>
+          <li>Help services (shelters, hospitals, transport stations) gain visibility to people who need them most, when they need them most.</li>
+        </ul>
+      </div>
+
+      <div class="block stage2-harms">
+        <span class="block-num">6</span>
+        <div class="block-title">Harms to Groups</div>
+        <div class="block-question">How might broader groups be harmed by ShieldWalk?</div>
+        <ul>
+          <li><strong>Area stigmatisation:</strong> Streets or blocks consistently showing low ShieldWalk scores may be perceived as "unsafe," reducing foot traffic and harming local businesses, even if the low score is due to sensor coverage gaps, not actual risk.</li>
+          <li><strong>Sensor placement bias:</strong> Melbourne's 80+ pedestrian sensors are concentrated in the CBD core. Areas with fewer sensors receive worse or no data, leading to gray dotted lines and lower perceived reliability, regardless of actual conditions.</li>
+          <li><strong>Reinforcing fear narratives:</strong> Presenting nighttime walking through a safety/risk lens may reinforce existing gendered fear narratives rather than empowering women.</li>
+          <li><strong>Exclusion of non-target demographics:</strong> Optimising for one persona (mid-20s, tech-savvy woman) may produce recommendations less suitable for other demographics (elderly, mobility-impaired, non-English speakers).</li>
+          <li><strong>Data repurposing without consent:</strong> City of Melbourne open datasets were published for urban planning purposes, not individual route guidance. Using them in this context changes the impact and risk profile of the data.</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======== STAGE 3: NON-STAKEHOLDER-SPECIFIC IMPACTS ======== -->
+  <div class="stage-row">
+    <div class="stage-label stage3-label">Stage 3: What could go wrong? (Product &amp; Resources)</div>
+    <div class="grid-2">
+
+      <div class="block stage3">
+        <span class="block-num">7</span>
+        <div class="block-title">Product / Service Failure</div>
+        <div class="block-question">What happens if the product or its components fail?</div>
+        <ul>
+          <li><strong>Stale data presented as current:</strong> If the 2-minute sensor refresh fails, route scores may reflect hour-old conditions without Mia knowing. Mitigation: failed refresh preserves existing data; stale data visual indicators planned.</li>
+          <li><strong>Coverage boundary misrepresentation:</strong> The "In MEL city" / "Outside of MEL city" badge depends on the get-melbourne-city-polygon Lambda. If this service fails, Mia may not know she is outside the scored coverage area.</li>
+          <li><strong>Emergency feature failure:</strong> If the tel:000 link does not open the dialler (e.g. on a WiFi-only tablet), Mia may believe she has access to emergency services when she does not. Mitigation: non-call-capable device message.</li>
+          <li><strong>Connectivity loss during navigation:</strong> If Mia loses mobile data mid-walk, live data stops refreshing, directions may not advance, and location sharing pauses. Mitigation: last loaded directions preserved, banner shown, sharing shows "Location update paused."</li>
+          <li><strong>Static data decay:</strong> Street lighting and help services datasets are not updated in real time. ShieldWalk could direct Mia past a street light that has been removed or a shelter that has relocated. Mitigation: data refresh strategy in backlog.</li>
+        </ul>
+      </div>
+
+      <div class="block stage3">
+        <span class="block-num">8</span>
+        <div class="block-title">Problematic Use of Resources</div>
+        <div class="block-question">Are there ethical concerns about how data or resources are used?</div>
+        <ul>
+          <li><strong>Open data repurposing:</strong> City of Melbourne pedestrian sensor data was designed for urban traffic flow analysis, not individual walking route recommendations. Repurposing it for personal safety decisions changes its ethical risk profile.</li>
+          <li><strong>Licensing compliance:</strong> All datasets use Creative Commons Attribution licences. ShieldWalk must provide appropriate credit, link to the licence, and indicate if changes were made (e.g. aggregation, filtering by time).</li>
+          <li><strong>Algorithmic bias from sensor placement:</strong> Sensor density is higher in the commercial core and lower on residential fringes. ShieldWalk's scoring algorithm inherently favours areas with more sensors, creating a systematic quality gap in recommendations.</li>
+          <li><strong>Energy and bandwidth:</strong> The 2-minute polling interval for sensor data across 80+ sensors consumes non-trivial mobile data and server resources, especially for users with limited mobile plans.</li>
+          <li><strong>No consent from scored communities:</strong> Residents and businesses in areas that receive low ShieldWalk scores have no input into or awareness of how their neighbourhood is being characterised to app users.</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======== STAGE 4: HOW TO ADDRESS? ======== -->
+  <div class="stage-row">
+    <div class="stage-label stage4-label">Stage 4: How can we address these ethical impacts?</div>
+    <div class="grid-2">
+
+      <div class="block stage4">
+        <span class="block-num">9a</span>
+        <div class="block-title">Privacy &amp; Data Protection</div>
+        <div class="block-question">How does ShieldWalk protect user privacy and handle data responsibly?</div>
+        <ul>
+          <li>No account creation, no login, no PII collection. Preferences stored client-side in localStorage only.</li>
+          <li>Location data used only for real-time route calculation; never stored on any server.</li>
+          <li>Location sharing uses ephemeral UUID tokens with auto-expiry (30/60 min or manual stop). No persistent location history.</li>
+          <li>Privacy notice displayed during onboarding and accessible from settings at any time.</li>
+          <li>All data transmission uses HTTPS. API Gateway endpoints enforce CORS restrictions to the ShieldWalk domain.</li>
+          <li>Trusted contact number stored in localStorage only, never transmitted to ShieldWalk servers.</li>
+        </ul>
+      </div>
+
+      <div class="block stage4">
+        <span class="block-num">9b</span>
+        <div class="block-title">Transparency &amp; Fairness</div>
+        <div class="block-question">How does ShieldWalk ensure transparency and address bias?</div>
+        <ul>
+          <li><strong>Score transparency:</strong> ShieldWalk score is called a "score" not a "safety rating." The term was chosen deliberately to avoid implying a safety guarantee.</li>
+          <li><strong>Data completeness honesty:</strong> Route sections with no sensor data are shown as dotted lines (partial) or gray dotted lines (no data), never as solid confident lines. Users see exactly where data is measured vs. estimated.</li>
+          <li><strong>Coverage boundary disclosure:</strong> A persistent "In MEL city" / "Outside of MEL city" badge tells users whether they are within the scored coverage area.</li>
+          <li><strong>Sensor count visibility:</strong> Each route card shows the number of nearby sensors and corridor pedestrian activity, letting users judge data reliability themselves.</li>
+          <li><strong>Preference control:</strong> Users control the weighting of all four scoring factors. The algorithm does not impose a single definition of "comfortable."</li>
+          <li><strong>WCAG 2.1 AA compliance:</strong> Colour contrast ratios, keyboard navigation, screen reader support, and 44x44px touch targets ensure accessibility across user groups.</li>
+          <li><strong>Open data attribution:</strong> All City of Melbourne datasets used are publicly documented with their Creative Commons licences.</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="grid-2" style="margin-top: 10px;">
+
+      <div class="block stage4">
+        <span class="block-num">9c</span>
+        <div class="block-title">Risk Mitigation &amp; Safety Design</div>
+        <div class="block-question">What design decisions mitigate the identified risks?</div>
+        <ul>
+          <li><strong>Colour choice:</strong> ShieldWalk score uses green/yellow/red for route badges but emergency features use brand blue with shield/SOS icon (not red) to avoid amplifying anxiety.</li>
+          <li><strong>Graceful degradation:</strong> Connectivity loss preserves last loaded data. Failed sensor refresh never clears existing route information. Navigation continues with cached directions.</li>
+          <li><strong>Anti-drift arrival detection:</strong> Haversine formula with a 20m threshold and anti-drift logic prevents false arrival confirmations caused by CBD GPS drift.</li>
+          <li><strong>Emergency redundancy:</strong> Three independent emergency options (Call 000, SOS message, navigate to police station) ensure at least one is always functional regardless of device capability.</li>
+          <li><strong>Help location time filtering:</strong> Only currently open locations are shown, server-side filtered by Melbourne local time (AEST/AEDT). 24/7 venues always included. Prevents directing users to closed services.</li>
+          <li><strong>Location sharing privacy:</strong> Sessions auto-expire. "Location update paused" indicator prevents stale positions from being displayed as current. User can manually stop sharing at any time.</li>
+        </ul>
+      </div>
+
+      <div class="block stage4">
+        <span class="block-num">9d</span>
+        <div class="block-title">Legal, Regulatory &amp; Future Actions</div>
+        <div class="block-question">What legal obligations and future improvements apply?</div>
+        <ul>
+          <li><strong>Australian Privacy Act 1988:</strong> ShieldWalk collects no personal information as defined under APP 1. No Privacy Impact Assessment is required for the current build, but would be needed if user accounts or feedback collection are introduced.</li>
+          <li><strong>Surveillance Devices Act 1999 (Vic):</strong> Location sharing is user-initiated, time-limited, and user-terminable. No covert tracking. Compliant with Victorian legislation on optical and tracking devices.</li>
+          <li><strong>Creative Commons compliance:</strong> All open datasets carry CC BY licences. Attribution is provided in the app's about section. Transformations (time-filtering, aggregation, scoring) are documented.</li>
+          <li><strong>[Future] User feedback loop:</strong> Post-walk rating (backlog item) would allow users to report inaccuracies, improving score reliability and reducing stigmatisation risk over time.</li>
+          <li><strong>[Future] Data refresh strategy:</strong> Automated sync from City of Melbourne Open Data portal API to keep static datasets (lighting, help services) current and prevent directing users to removed or relocated services.</li>
+          <li><strong>[Future] Broader accessibility review:</strong> Extend persona research beyond Mia to include elderly users, people with disabilities, and non-English speakers to reduce exclusion risk.</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ATTRIBUTION -->
+  <div class="attribution">
+    <strong>Framework:</strong> Ethics Canvas v1.9, developed by the ADAPT Centre for Digital Content Technology, Trinity College Dublin &amp; Dublin City University.
+    Licensed under Creative Commons Attribution-Share Alike 3.0. Original Business Model Canvas by Alex Osterwalder / Strategyzer AG.
+    &nbsp;&middot;&nbsp;
+    <strong>Applied to:</strong> ShieldWalk (FIT5120 Industry Experience, Monash University, S1 2026).
+    &nbsp;&middot;&nbsp;
+    <strong>Data sources:</strong> City of Melbourne Pedestrian Counting System, Street Lighting, Landmarks, Helping Out (support services), PTV transport data. All CC BY licensed.
+  </div>
+
+</div>
+</body>
+</html>

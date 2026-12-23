@@ -1,0 +1,8 @@
+{
+  "path": "/crime-insight/batch",
+  "method": "POST",
+  "runtime": "python3.12",
+  "handler": "app.lambda_handler",
+  "memory_size": 512,
+  "timeout": 25
+}

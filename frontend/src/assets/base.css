@@ -1,0 +1,248 @@
+/* ShieldWalk design tokens and shared utility classes */
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Day mode (default). Soft cream-peach palette inspired by the iter-3 hero
+   mockup: warm beige background, deep-navy ink, coral accent. The legacy
+   `--sw-*` token names are preserved as aliases so existing components keep
+   working while we migrate them onto the new `--sw-app-*` surface tokens.
+   ──────────────────────────────────────────────────────────────────────── */
+:root,
+[data-theme='day'] {
+  /* Brand — dusty rose tuned between the original neon pink and the very
+     muted first pass. Has pulse without being aggressive. */
+  --sw-brand:        #E2898F;   /* dusty rose, slightly cool */
+  --sw-brand-strong: #C56F7A;   /* deeper for hover / pressed state */
+  --sw-brand-soft:   #F5DEDF;   /* very light rose tint              */
+  --sw-brand-deep:   #4F1E26;   /* dark inset used inside the CTA   */
+
+  /* App surfaces — softer pastel stack with NO pure white anywhere on the
+     page background path. The "white" sheet is now an ivory cream that
+     blends into the hero band instead of slamming a hard divide. */
+  --sw-app-bg:        #F2E0D2;   /* page background — warm cream-peach */
+  --sw-app-bg-tint:   #F8EAD8;   /* slightly lighter band              */
+  --sw-app-surface:   #FBF2E8;   /* card / sheet surface — ivory cream */
+  --sw-app-surface-2: #F4E6D6;   /* subtle elevated card               */
+  --sw-app-overlay:   rgba(63, 47, 80, 0.38); /* modal / drawer scrim   */
+
+  /* Ink — softened from near-black indigo to a warmer plum. Still meets
+     WCAG AA on the cream background but reads less aggressively. */
+  --sw-app-ink:        #2F2A55;
+  --sw-app-ink-strong: #221E47;
+  --sw-app-ink-sub:    rgba(47, 42, 85, 0.66);
+  --sw-app-ink-faint:  rgba(47, 42, 85, 0.42);
+  --sw-app-ink-on-brand: #4A1F26;
+  --sw-app-ink-inverted: #FBF2E8;
+
+  /* Lines — soft warm tint that doesn't punch through the cream */
+  --sw-app-border:        rgba(47, 42, 85, 0.10);
+  --sw-app-border-strong: rgba(47, 42, 85, 0.18);
+
+  /* Header / drawer — match the page bg so they melt into the hero */
+  --sw-app-header-bg:      #F2E0D2;
+  --sw-app-header-ink:     #2F2A55;
+  --sw-app-drawer-bg:      #FBF2E8;
+  --sw-app-drawer-ink:     #2F2A55;
+  --sw-app-drawer-overlay: rgba(63, 47, 80, 0.38);
+
+  /* Status hues — kept slightly deeper than night so they read on cream */
+  --sw-app-success: #3F8F5F;
+  --sw-app-warning: #C68A2A;
+  --sw-app-danger:  #C35454;
+  /* Info / "start point" sky blue — used for non-status accents that
+     need to stand apart from the brand rose (e.g. the from-dot on
+     saved-route cards). Sits in the same dusty palette family as the
+     other tokens so it doesn't read as "alarm". */
+  --sw-app-info:    #5B86C1;
+
+  /* Map control chrome (FABs, sheets) — same ivory as surface */
+  --sw-app-fab-bg:    #FBF2E8;
+  --sw-app-fab-ink:   #2F2A55;
+  --sw-app-sheet-bg:  #FBF2E8;
+
+  /* Glow used behind the hero — softer rose */
+  --sw-app-hero-glow: radial-gradient(circle, rgba(226, 137, 143, 0.24) 0%, transparent 65%);
+  --sw-app-hero-bg:   linear-gradient(180deg, #F2E0D2 0%, #F4E4D6 50%, #F8EAD8 100%);
+
+  /* ── Backward-compat aliases (DO NOT REMOVE) ── */
+  --sw-dark:        #1E1B4B;
+  --sw-bg:          var(--sw-app-bg);
+  --sw-card:        var(--sw-app-surface);
+  --sw-text:        var(--sw-app-ink);
+  --sw-sub:         var(--sw-app-ink-sub);
+  --sw-border:      var(--sw-app-border);
+  --sw-rose:        var(--sw-brand);
+  --sw-rose-dk:     var(--sw-brand-strong);
+  --sw-primary:     var(--sw-brand);
+  --sw-success:     var(--sw-app-success);
+  --sw-danger:      var(--sw-app-danger);
+  --sw-text-muted:  var(--sw-app-ink-sub);
+  --sw-surface:     var(--sw-app-surface);
+  --sw-border-old:  var(--sw-app-border);
+
+  /* Typography stacks. Display = Bricolage Grotesque (warm humanist
+     grotesque, friendlier than Plus Jakarta for big headings). Body and
+     UI text stay on Plus Jakarta because it's already loaded and reads
+     well at small sizes. */
+  --sw-app-font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --sw-app-font-body:    'Plus Jakarta Sans', system-ui, sans-serif;
+
+  /* Bootstrap overrides */
+  --bs-primary:         var(--sw-brand);
+  --bs-font-sans-serif: var(--sw-app-font-body);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Night mode. One unified deep-navy stack — no patches of black-and-white.
+   Text & accents are brighter to keep contrast comfortable in low light.
+   ──────────────────────────────────────────────────────────────────────── */
+[data-theme='night'] {
+  /* Brand — match day-mode dusty rose more closely. The previous neon
+     #FF8AA0 was screaming on dark navy; this one whispers without losing
+     the warm accent identity. */
+  --sw-brand:        #E89097;
+  --sw-brand-strong: #D17680;
+  --sw-brand-soft:   rgba(232, 144, 151, 0.16);
+  --sw-brand-deep:   #2A0810;
+
+  /* App surfaces — slightly more neutral indigo (was over-saturated
+     purple-blue) with clearer steps between bg / surface / surface-2 so
+     cards visibly sit "on top of" the page. */
+  --sw-app-bg:        #131233;         /* page background            */
+  --sw-app-bg-tint:   #1A1A3F;         /* subtle band                */
+  --sw-app-surface:   #232348;         /* cards / sheets             */
+  --sw-app-surface-2: #2C2C56;         /* one tier higher (FABs etc) */
+  --sw-app-overlay:   rgba(0, 0, 0, 0.62);
+
+  /* Ink — pearl, not full-white. Less harsh on the eye in the dark. */
+  --sw-app-ink:        #ECEAF7;
+  --sw-app-ink-strong: #FFFFFF;
+  --sw-app-ink-sub:    rgba(236, 234, 247, 0.76);
+  --sw-app-ink-faint:  rgba(236, 234, 247, 0.50);
+  --sw-app-ink-on-brand: #2A0810;
+  --sw-app-ink-inverted: #1B1740;
+
+  /* Lines — clear enough to define button edges in the dark */
+  --sw-app-border:        rgba(236, 234, 247, 0.12);
+  --sw-app-border-strong: rgba(236, 234, 247, 0.22);
+
+  /* Header / drawer */
+  --sw-app-header-bg:      #131233;
+  --sw-app-header-ink:     #FFFFFF;
+  --sw-app-drawer-bg:      #1A1A3F;
+  --sw-app-drawer-ink:     #ECEAF7;
+  --sw-app-drawer-overlay: rgba(0, 0, 0, 0.66);
+
+  /* Status colours — desaturated for dark mode. The old vivid greens /
+     ambers / reds (#4ADE80 / #FBBF24 / #F87171) were too punchy at
+     night, drawing the eye away from the route polyline which uses the
+     same hues. These calmer variants stay readable without competing. */
+  --sw-app-success: #6FBE83;
+  --sw-app-warning: #DDB05F;
+  --sw-app-danger:  #DD8585;
+  /* Night info — same sky-blue hue family as day, lifted in lightness so
+     it reads as the SAME colour identity (just brighter for contrast on
+     the deep navy surface). */
+  --sw-app-info:    #A8C8E8;
+
+  --sw-app-fab-bg:   #232348;
+  --sw-app-fab-ink:  #ECEAF7;
+  --sw-app-sheet-bg: #232348;
+
+  --sw-app-hero-glow: radial-gradient(circle, rgba(232, 144, 151, 0.22) 0%, transparent 65%);
+  /* Hero gradient ends at bg-tint (#1A1A3F) so it merges seamlessly
+     into the page bg below the hero — same fix as day mode, just for
+     the dark palette. Was previously ending at surface (#232348)
+     which left a visible "lighter band → page bg" step. */
+  --sw-app-hero-bg:   linear-gradient(180deg, #131233 0%, #1A1A3F 70%, #1A1A3F 100%);
+
+  /* Backward-compat aliases keep their semantic meaning. */
+  --sw-dark:        #0E0B2B;
+  --sw-bg:          var(--sw-app-bg);
+  --sw-card:        var(--sw-app-surface);
+  --sw-text:        var(--sw-app-ink);
+  --sw-sub:         var(--sw-app-ink-sub);
+  --sw-border:      var(--sw-app-border);
+  --sw-rose:        var(--sw-brand);
+  --sw-rose-dk:     var(--sw-brand-strong);
+  --sw-primary:     var(--sw-brand);
+  --sw-success:     var(--sw-app-success);
+  --sw-danger:      var(--sw-app-danger);
+  --sw-text-muted:  var(--sw-app-ink-sub);
+  --sw-surface:     var(--sw-app-surface);
+  --sw-border-old:  var(--sw-app-border);
+
+  --bs-body-bg:    var(--sw-app-bg);
+  --bs-body-color: var(--sw-app-ink);
+  --bs-primary:    var(--sw-brand);
+  color-scheme: dark;
+}
+
+/* ── Global reset ── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── Typography ── */
+html {
+  background: var(--sw-app-bg);
+}
+
+body {
+  font-family: var(--sw-app-font-body);
+  color: var(--sw-app-ink);
+  background: var(--sw-app-bg);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+h1, h2, h3, h4, h5, h6,
+.font-heading {
+  font-family: var(--sw-app-font-body);
+  color: var(--sw-app-ink);
+}
+
+/* ── Animations ── */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Shared icon button ── */
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background-color 0.15s;
+  color: var(--sw-app-ink);
+}
+
+/* ── Shared card ── */
+.sw-card {
+  background: var(--sw-app-surface);
+  border: 1px solid var(--sw-app-border);
+  border-radius: 16px;
+  padding: 20px;
+  color: var(--sw-app-ink);
+}

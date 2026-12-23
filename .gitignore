@@ -1,0 +1,50 @@
+# =============================================================================
+# Project-wide gitignore for ShieldWalk
+# (Sub-folders have their own .gitignore for stack-specific rules.)
+# =============================================================================
+
+# ---------- Machine Learning local data ----------
+# Raw datasets (~200MB) live locally only; pipelines read from RDS.
+# To regenerate: see Machine Learning/README.md (open data sources).
+Machine Learning/Datas/
+
+# Local intermediate outputs (training/eval artefacts — regenerable from
+# Machine Learning/scripts/, includes 20MB+ CV results not worth tracking)
+Machine Learning/Outputs/
+
+# Python build / runtime artefacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# ---------- macOS / editor noise ----------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE configs (developers vary, don't commit)
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Local env files (never commit credentials)
+.env
+.env.local
+.env.*.local
+
+# npm lockfile (team chose not to track — see staging d683bf0)
+package-lock.json
+
+# ---------- Terraform ----------
+infra/.terraform/
+*.tfplan

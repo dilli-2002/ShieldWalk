@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShieldWalk Customer Journey Map</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<style>body{margin:0;}</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+
+const persona = {
+  name: "Mia Lin",
+  subtitle: "The Nightly Commuter",
+  age: "Mid-20s",
+  occupation: "Retail worker, Elizabeth St, Melbourne CBD",
+  scenario: "Finishes work/dinner/evening classes, walks ~12 min through CBD to Melbourne Central Station after 9pm",
+  route: "Elizabeth St \u2192 Lonsdale St / Bourke St area \u2192 Melbourne Central Station",
+  digital: "Heavy Android smartphone user. Google Maps, Citymapper, Uber daily. Received ShieldWalk via her university or community network.",
+  habit: "Texts friends 'I got home safe' every night.",
+};
+
+const stages = [
+  {
+    id: 1, name: "Awareness", color: "#ef4444", emotionScore: 25, emotionLabel: "Anxious / Frustrated",
+    description: "Mia realises her current approach to nighttime walking is based on habit and gut feeling, not actual data.",
+    actions: [
+      "Searches 'is it safe to walk through Melbourne CBD at night'",
+      "Finds only generic safety tips, no actionable tool",
+      "Asks friends which streets they avoid after dark",
+      "Checks Google Maps, but it only shows the fastest route with no comfort or safety info",
+    ],
+    touchpoints: ["Google Search", "Google Maps", "Word of mouth / group chats", "News articles about nighttime safety"],
+    thoughts: [
+      "'Google Maps just tells me the fastest way, not the safest way'",
+      "'I wish I could see which streets actually have people on them right now'",
+      "'Every night I take the same route out of habit, but I don't know if it's the best one'",
+    ],
+    painPoints: [
+      "No existing tool shows real-time pedestrian activity for route planning",
+      "Generic safety advice ('stay in well-lit areas') is not actionable without knowing which streets are actually well-lit right now",
+      "Google Maps optimises for speed, not comfort or walkability at night",
+    ],
+    opportunities: [
+      "Position ShieldWalk as the answer to 'which streets are busy right now'",
+      "SEO and content targeting for nighttime walking safety searches",
+      "Leverage word-of-mouth through the 'got home safe' texting habit",
+    ],
+  },
+  {
+    id: 2, name: "Discovery & First Use", color: "#f59e0b", emotionScore: 45, emotionLabel: "Curious / Cautious",
+    description: "Mia finds ShieldWalk, opens it for the first time, and goes through onboarding.",
+    actions: [
+      "Installs the ShieldWalk Android app shared through her university or community network",
+      "Sees 2\u20133 screen onboarding: what the app does, what ShieldWalk score means, Melbourne CBD coverage",
+      "Grants location permission after reading why it is needed",
+      "Sees the coverage badge: green 'In MEL city'",
+      "Launches ShieldWalk from her Android home screen",
+    ],
+    touchpoints: ["Android app (Capacitor + Vue 3)", "Onboarding screens", "Location permission prompt", "Coverage badge in search header"],
+    thoughts: [
+      "'This looks purpose-built for exactly my problem'",
+      "'Good, it explains what the score means before I start'",
+      "'It says my data stays on my phone and nothing is sent to a server, that's reassuring'",
+      "'An app shared through my university network feels more trustworthy than a random website'",
+    ],
+    painPoints: [
+      "If onboarding is too long Mia might skip it and not understand the ShieldWalk score",
+      "Location permission can feel intrusive without clear explanation",
+    ],
+    opportunities: [
+      "Keep onboarding to 2\u20133 screens maximum, skippable but informative",
+      "Clearly explain that preferences are stored locally, no account needed, no PII collected",
+      "Android app icon lives on her home screen for one-tap access",
+    ],
+  },
+  {
+    id: 3, name: "Route Planning", color: "#3b82f6", emotionScore: 70, emotionLabel: "Engaged / Informed",
+    description: "Mia sets her preferences, enters her route, and compares options based on real-time data.",
+    actions: [
+      "Opens preference panel (slides up from bottom), adjusts lighting priority higher",
+      "Enters start: Elizabeth St, end: Melbourne Central Station",
+      "Taps 'Find Walking Routes'",
+      "Sees 2+ routes ranked by ShieldWalk score with colored circular badges (green/yellow/red)",
+      "Compares routes: each card shows duration, distance, street summary, sensor count, pedestrian corridor activity",
+      "Notices Bourke St route scores higher (green badge, \u226580) due to high current pedestrian activity",
+      "Sees dotted lines on map sections with limited sensor data, solid colored lines where data is full",
+      "Taps the Bourke St route, sees checkmark and 'Let\u2019s go' button",
+    ],
+    touchpoints: ["Preference panel (4 sliders)", "Search input fields", "Route list with ShieldWalk score badges", "Map with colored polylines (solid = full data, dotted = partial, gray = no data)"],
+    thoughts: [
+      "'I can prioritise lighting over shortest distance, that's exactly what I want'",
+      "'The Bourke St route is 90 seconds longer but the score is much higher, worth it'",
+      "'I can see which parts of the route have actual sensor data and which are estimated'",
+      "'The scores update when I change my preferences, that feels responsive'",
+    ],
+    painPoints: [
+      "Route outside Melbourne city boundary shows gray dotted lines with no score data",
+      "If only one route is available, Mia cannot compare",
+    ],
+    opportunities: [
+      "Sliders adjust proportionally to total 100%, making it intuitive to set priorities",
+      "Preferences persist via localStorage, so Mia does not re-set them every time",
+      "Incomplete data sections are visually honest (dotted lines) rather than hidden",
+      "Crowd activity markers on the map show real-time pedestrian sensor locations",
+    ],
+  },
+  {
+    id: 4, name: "Active Navigation", color: "#10b981", emotionScore: 80, emotionLabel: "Confident / Alert",
+    description: "Mia follows her chosen route with turn-by-turn guidance from the NavigationPanel, color-coded sections on the map, and silent sensor refreshes every 2 minutes.",
+    actions: [
+      "Starts navigation, sees the dark NavigationPanel at the top with direction arrow, current instruction, live distance to next turn, and total remaining distance",
+      "Steps advance automatically via the device Geolocation API as she walks",
+      "Panel turns green with 'Turn now!' alert when she is within 10m of a turn",
+      "Map follows her position and rotates to match her heading; route sections are colored green / yellow / red by current ShieldWalk section score",
+      "Bottom bar shows ETA, remaining distance, and an End button",
+      "ShieldWalk section colors update silently every 2 minutes with fresh sensor data",
+      "[Future] Taps a help location marker (shelter, hospital, staffed transport station) to see name, distance, and opening hours",
+      "[Future] Taps a persistent emergency button to reach Safety Data / nearest police station",
+      "[Future] Shares a live location link with a friend via SMS",
+    ],
+    touchpoints: ["NavigationPanel (top, turn-by-turn)", "Color-coded route sections on map", "Navigation bottom bar (ETA, remaining, End)", "Map follow + rotation", "[Future] Help location markers", "[Future] Emergency button + Safety Data screen", "[Future] ShareLocation panel"],
+    thoughts: [
+      "'I can just glance at the top panel without stopping, the arrow and distance are big and clear'",
+      "'The green sections line up with the streets that feel busy right now, that matches my instinct'",
+      "'It told me \u201CTurn now!\u201D exactly when I reached the corner, I didn\u2019t miss it'",
+      "'The colors refreshed on their own, I didn\u2019t have to tap anything'",
+    ],
+    painPoints: [
+      "GPS drift in CBD (tall buildings) can cause step jumps or delayed turn alerts",
+      "If connectivity drops, live sensor refresh stops until it returns",
+    ],
+    opportunities: [
+      "Connectivity loss preserves last loaded directions and section colors, navigation does not break",
+      "Failed data refresh preserves existing data rather than showing a blank screen",
+      "[Future] Help location markers with live opening hours",
+      "[Future] One-tap emergency button + nearest police station",
+      "[Future] Live location sharing with auto-expiry",
+    ],
+  },
+  {
+    id: 5, name: "Arrival & Post-Walk", color: "#8b5cf6", emotionScore: 90, emotionLabel: "Relieved / Satisfied",
+    description: "Mia arrives at Melbourne Central Station. The app confirms arrival and offers next steps.",
+    actions: [
+      "Geolocation detects she is within 10m of Melbourne Central Station",
+      "App displays arrival confirmation and ends navigation mode",
+      "Sees 'Start new journey' option",
+      "Stops location sharing (or it auto-expires)",
+      "Texts friend 'got home safe' (or the friend already knows via shared location)",
+      "[Future] Rates the route with a quick thumbs-up/thumbs-down",
+    ],
+    touchpoints: ["Arrival confirmation overlay", "'Start new journey' button", "Location sharing expiry / stop button", "[Future] Route rating prompt"],
+    thoughts: [
+      "'That felt much better than walking down Lonsdale St in the dark'",
+      "'I didn't even have to text my friend this time, she could see I arrived'",
+      "'I'll use the same route tomorrow unless conditions change'",
+    ],
+    painPoints: [
+      "GPS drift near the station could delay arrival confirmation",
+      "No way to give feedback on route quality yet (backlog item)",
+    ],
+    opportunities: [
+      "Arrival detection uses Haversine formula with anti-drift logic to avoid false triggers",
+      "[Future] Quick post-walk rating to improve ShieldWalk scores over time",
+      "[Future] 'Was the lighting on this route as expected?' micro-survey",
+    ],
+  },
+  {
+    id: 6, name: "Returning User", color: "#06b6d4", emotionScore: 85, emotionLabel: "Trusting / Habitual",
+    description: "Mia uses ShieldWalk as part of her nightly routine. Her preferences are remembered and she only checks when conditions might be different.",
+    actions: [
+      "Opens the ShieldWalk Android app from her home screen",
+      "Preferences are already set (loaded from localStorage)",
+      "Enters her usual route, compares tonight's conditions to what she expects",
+      "Notices Lonsdale St is busier than usual tonight (weekend), considers taking it instead",
+      "Re-ranks routes by adjusting crowd weight higher, routes re-order instantly",
+      "[Future] Receives a notification that her usual route has unusual conditions tonight",
+    ],
+    touchpoints: ["Android home screen app icon", "Preference panel (pre-loaded from localStorage)", "Route list with live ShieldWalk scores", "[Future] Push notification for unusual conditions"],
+    thoughts: [
+      "'I don't have to set up my preferences again, it remembered everything'",
+      "'It's Friday night, the streets are different from Tuesday, glad I checked'",
+      "'This has become part of my routine, I check it like I check the weather'",
+    ],
+    painPoints: [
+      "Static data (street lighting, help services) might become outdated if not refreshed",
+      "No notification system yet, Mia has to remember to check manually",
+    ],
+    opportunities: [
+      "localStorage persistence means zero friction on return visits",
+      "[Future] Notification when conditions deviate significantly from the norm for her usual route",
+      "[Future] Automated data refresh strategy to keep static datasets current",
+      "Reset-to-defaults button available if Mia wants a fresh start",
+    ],
+  },
+];
+
+const ROW_CONFIG = [
+  { key: "actions", label: "ACTIONS", color: "#334155" },
+  { key: "touchpoints", label: "TOUCHPOINTS", color: "#6366f1" },
+  { key: "thoughts", label: "THOUGHTS", color: "#64748b" },
+  { key: "painPoints", label: "PAIN POINTS", color: "#dc2626" },
+  { key: "opportunities", label: "OPPORTUNITIES", color: "#059669" },
+];
+
+function EmotionCurve({ stages: stgs }) {
+  const w = 700, h = 150, padL = 40, padR = 20, padT = 20, padB = 28;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+  const n = stgs.length;
+  const points = stgs.map((s, i) => ({
+    x: padL + (i / (n - 1)) * plotW,
+    y: padT + plotH - (s.emotionScore / 100) * plotH,
+    color: s.color, score: s.emotionScore, name: s.name,
+  }));
+  const pathD = points.map((p, i) => (i === 0 ? `M${p.x},${p.y}` : `L${p.x},${p.y}`)).join(" ");
+  const areaD = pathD + ` L${points[n-1].x},${padT+plotH} L${points[0].x},${padT+plotH} Z`;
+
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} style={{ width: "100%", maxWidth: "700px", display: "block", margin: "0 auto" }}>
+      <defs>
+        <linearGradient id="eg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.12"/>
+          <stop offset="100%" stopColor="#3b82f6" stopOpacity="0.01"/>
+        </linearGradient>
+      </defs>
+      {[0, 25, 50, 75, 100].map(v => {
+        const y = padT + plotH - (v / 100) * plotH;
+        return <g key={v}><line x1={padL} y1={y} x2={w-padR} y2={y} stroke="#e2e8f0" strokeWidth="1" strokeDasharray={v === 50 ? "none" : "3,3"}/><text x={padL-6} y={y+3} textAnchor="end" fontSize="8" fill="#94a3b8">{v}</text></g>;
+      })}
+      <path d={areaD} fill="url(#eg)"/>
+      <path d={pathD} fill="none" stroke="#3b82f6" strokeWidth="2.5" strokeLinejoin="round"/>
+      {points.map((p, i) => (
+        <g key={i}>
+          <circle cx={p.x} cy={p.y} r="5" fill={p.color} stroke="#fff" strokeWidth="2"/>
+          <text x={p.x} y={padT+plotH+12} textAnchor="middle" fontSize="7.5" fill="#64748b" fontWeight="600">{p.name}</text>
+          <text x={p.x} y={p.y - 10} textAnchor="middle" fontSize="7.5" fill={p.color} fontWeight="700">{p.score}</text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function StageDetail({ stage, isExpanded, onToggle }) {
+  return (
+    <div style={{ marginBottom: "8px" }}>
+      <div onClick={onToggle} style={{
+        display: "flex", alignItems: "center", gap: "12px", padding: "11px 16px",
+        background: isExpanded ? stage.color : "#fff",
+        color: isExpanded ? "#fff" : "#1e293b",
+        border: `2px solid ${stage.color}`,
+        borderRadius: isExpanded ? "8px 8px 0 0" : "8px",
+        cursor: "pointer", transition: "all 0.15s ease",
+      }}>
+        <span style={{
+          width: "28px", height: "28px", borderRadius: "50%",
+          background: isExpanded ? "rgba(255,255,255,0.2)" : stage.color + "18",
+          display: "flex", alignItems: "center", justifyContent: "center",
+          fontSize: "13px", fontWeight: 800, color: isExpanded ? "#fff" : stage.color, flexShrink: 0,
+        }}>{stage.id}</span>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: "14px", fontWeight: 700 }}>{stage.name}</div>
+        </div>
+        <div style={{ textAlign: "right" }}>
+          <div style={{ fontSize: "11px", fontWeight: 600, opacity: 0.85 }}>{stage.emotionLabel}</div>
+        </div>
+        <span style={{ fontSize: "12px", opacity: 0.6, transition: "transform 0.2s", transform: isExpanded ? "rotate(180deg)" : "rotate(0)" }}>{"\u25BC"}</span>
+      </div>
+
+      {isExpanded && (
+        <div style={{ border: `2px solid ${stage.color}`, borderTop: "none", borderRadius: "0 0 8px 8px", background: "#fff", padding: "14px" }}>
+          <p style={{ margin: "0 0 12px", fontSize: "12px", color: "#475569", lineHeight: 1.5, fontStyle: "italic", borderLeft: `3px solid ${stage.color}`, paddingLeft: "10px" }}>{stage.description}</p>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "10px" }}>
+            {ROW_CONFIG.map((row) => {
+              const items = stage[row.key];
+              return (
+                <div key={row.key} style={{ background: "#f8fafc", borderRadius: "6px", padding: "10px 12px" }}>
+                  <div style={{ fontSize: "10px", fontWeight: 700, color: row.color, textTransform: "uppercase", letterSpacing: "0.6px", marginBottom: "6px", borderBottom: `2px solid ${row.color}20`, paddingBottom: "4px" }}>{row.label}</div>
+                  {items.map((item, i) => (
+                    <div key={i} style={{ display: "flex", gap: "6px", marginBottom: "4px", alignItems: "flex-start" }}>
+                      <span style={{ width: "4px", height: "4px", borderRadius: "50%", background: row.color, marginTop: "7px", flexShrink: 0 }}></span>
+                      <span style={{ fontSize: "11px", color: row.key === "thoughts" ? "#64748b" : "#334155", lineHeight: "18px", fontStyle: row.key === "thoughts" ? "italic" : "normal" }}>{item}</span>
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CustomerJourneyMap() {
+  const [expandedStage, setExpandedStage] = useState(null);
+  const [expandAll, setExpandAll] = useState(false);
+  const toggleStage = (id) => { if (!expandAll) setExpandedStage(expandedStage === id ? null : id); };
+  const toggleAll = () => { setExpandAll(!expandAll); setExpandedStage(null); };
+
+  return (
+    <div style={{ fontFamily: "'Segoe UI', 'Helvetica Neue', sans-serif", background: "#f8fafc", minHeight: "100vh", padding: "20px", maxWidth: "960px", margin: "0 auto" }}>
+      <div style={{ marginBottom: "18px" }}>
+        <h1 style={{ margin: "0 0 6px", fontSize: "20px", fontWeight: 800, color: "#0f172a" }}>ShieldWalk Customer Journey Map</h1>
+        <p style={{ margin: "0 0 2px", fontSize: "11.5px", color: "#475569", lineHeight: 1.5 }}>
+          <strong>Persona:</strong> {persona.name} ({persona.subtitle}) &middot; <strong>Age:</strong> {persona.age} &middot; <strong>Occupation:</strong> {persona.occupation}
+        </p>
+        <p style={{ margin: "0 0 2px", fontSize: "11.5px", color: "#64748b", lineHeight: 1.5 }}>
+          <strong>Scenario:</strong> {persona.scenario}
+        </p>
+        <p style={{ margin: 0, fontSize: "11.5px", color: "#64748b", lineHeight: 1.5 }}>
+          <strong>Route:</strong> {persona.route}
+        </p>
+      </div>
+
+      <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "8px", padding: "12px 16px", marginBottom: "16px", display: "flex", flexWrap: "wrap", gap: "16px" }}>
+        <div style={{ flex: "1 1 250px" }}>
+          <div style={{ fontSize: "10px", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "3px" }}>Digital Behaviour</div>
+          <p style={{ margin: 0, fontSize: "11.5px", color: "#334155", lineHeight: 1.5 }}>{persona.digital}</p>
+        </div>
+        <div style={{ flex: "1 1 250px" }}>
+          <div style={{ fontSize: "10px", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "3px" }}>Current Habit</div>
+          <p style={{ margin: 0, fontSize: "11.5px", color: "#334155", lineHeight: 1.5 }}>{persona.habit}</p>
+        </div>
+      </div>
+
+      <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "8px", padding: "14px 16px", marginBottom: "16px" }}>
+        <div style={{ fontSize: "11px", fontWeight: 700, color: "#0f172a", marginBottom: "8px", textTransform: "uppercase", letterSpacing: "0.5px" }}>Emotion Curve</div>
+        <EmotionCurve stages={stages} />
+      </div>
+
+      <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px" }}>
+        <button onClick={toggleAll} style={{ padding: "5px 14px", borderRadius: "16px", border: expandAll ? "2px solid #0f172a" : "1px solid #cbd5e1", background: expandAll ? "#0f172a" : "#fff", color: expandAll ? "#fff" : "#64748b", fontSize: "11px", fontWeight: 600, cursor: "pointer" }}>
+          {expandAll ? "Collapse All" : "Expand All"}
+        </button>
+        <span style={{ fontSize: "11px", color: "#94a3b8" }}>Click any stage to expand. Items marked [Future] are backlog features.</span>
+      </div>
+
+      {stages.map((stage) => (
+        <StageDetail key={stage.id} stage={stage} isExpanded={expandAll || expandedStage === stage.id} onToggle={() => toggleStage(stage.id)} />
+      ))}
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "14px" }}>
+        {[
+          { label: "Stages", value: stages.length, color: "#0f172a" },
+          { label: "Touchpoints", value: stages.reduce((s, st) => s + st.touchpoints.length, 0), color: "#6366f1" },
+          { label: "Pain Points", value: stages.reduce((s, st) => s + st.painPoints.length, 0), color: "#dc2626" },
+          { label: "Opportunities", value: stages.reduce((s, st) => s + st.opportunities.length, 0), color: "#059669" },
+        ].map((s) => (
+          <div key={s.label} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "8px", padding: "10px 16px", flex: "1", minWidth: "120px" }}>
+            <div style={{ fontSize: "10px", color: "#94a3b8", fontWeight: 600, textTransform: "uppercase" }}>{s.label}</div>
+            <div style={{ fontSize: "22px", fontWeight: 800, color: s.color }}>{s.value}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<CustomerJourneyMap />);
+</script>
+</body>
+</html>
